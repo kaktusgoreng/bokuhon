@@ -5,11 +5,18 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label
@@ -81,7 +88,7 @@ private fun ExtensionStoresListItem(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(imageVector = MaterialSymbols.AutoMirroredRounded.Label, contentDescription = null)
+            ExtensionStoreIcon(store = store)
             Text(
                 text = store.name,
                 modifier = Modifier.padding(start = BokuhonPadding.medium),
@@ -123,5 +130,27 @@ private fun ExtensionStoresListItem(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ExtensionStoreIcon(
+    store: ExtensionStore,
+    modifier: Modifier = Modifier,
+) {
+    var failed by remember(store.iconUrl) { mutableStateOf(false) }
+    if (store.iconUrl != null && !failed) {
+        AsyncImage(
+            model = store.iconUrl,
+            contentDescription = null,
+            onError = { failed = true },
+            modifier = modifier.size(24.dp),
+        )
+    } else {
+        Icon(
+            imageVector = MaterialSymbols.AutoMirroredRounded.Label,
+            contentDescription = null,
+            modifier = modifier,
+        )
     }
 }
