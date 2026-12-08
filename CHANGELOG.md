@@ -60,6 +60,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Fix an extension install sometimes ending too early after a previous one failed or was cancelled ([@cuong-tran](https://github.com/cuong-tran))
 - Fix a failed Cloudflare check sometimes counting as solved on older WebView versions ([@cuong-tran](https://github.com/cuong-tran))
 - Fix the Kavita tracker crashing when a Kavita source is missing, and staying logged out after a failed login until restarting the app ([@cuong-tran](https://github.com/cuong-tran))
+- Fix a "Can't toast on a thread" error showing instead of "Failed to bypass Cloudflare" when WebView is out of date, and the message asking to update WebView not showing ([@YaboTheBoss](https://github.com/YaboTheBoss)) ([#4418](https://github.com/mihonapp/mihon/pull/4418))
 
 ## [v0.21.3] - 2026-10-26
 ### Added
