@@ -1,8 +1,25 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.samWithReceiver)
     alias(libs.plugins.spotless)
     `java-gradle-plugin`
+}
+
+// Without a target, javac follows the JDK running Gradle while Kotlin stops at the newest it
+// supports, and a newer JDK fails the build on the mismatch. Follow the project's Java version.
+val javaVersion = mihonx.versions.java.get().toInt()
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.fromTarget(javaVersion.toString()))
+    }
 }
 
 // Configuration should be synced with [/gradle/build-logic/src/main/kotlin/PluginSpotless.kt]
