@@ -76,6 +76,7 @@ import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -98,6 +99,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.OnyxEpd
 import eu.kanade.tachiyomi.util.system.OnyxFrontLight
+import eu.kanade.tachiyomi.util.system.OnyxScreenSaver
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import eu.kanade.tachiyomi.util.system.toShareIntent
@@ -112,6 +114,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
@@ -145,6 +148,8 @@ class ReaderActivity : BaseActivity() {
     @Inject private lateinit var readerPreferences: ReaderPreferences
 
     @Inject private lateinit var preferences: BasePreferences
+
+    @Inject private lateinit var coverCache: CoverCache
 
     val viewModel by viewModels<ReaderViewModel> { graph.viewModelFactory }
     val settingsViewModel by viewModels<ReaderSettingsViewModel> {
@@ -213,6 +218,19 @@ class ReaderActivity : BaseActivity() {
         windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         super.onCreate(savedInstanceState)
+
+        // Put the cover of the entry being read on the sleep screen of a BOOX panel.
+        lifecycleScope.launch {
+            var shownMangaId: Long? = null
+            viewModel.state.collect { state ->
+                val manga = state.manga ?: return@collect
+                if (manga.id == shownMangaId) return@collect
+                shownMangaId = manga.id
+                withContext(Dispatchers.IO) {
+                    OnyxScreenSaver.setCover(this@ReaderActivity, coverCache.getCoverFile(manga.thumbnailUrl))
+                }
+            }
+        }
 
         setComposeContent {
             val state by viewModel.state.collectAsState()
