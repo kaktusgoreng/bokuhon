@@ -72,8 +72,10 @@ import eu.kanade.presentation.components.IndexingBannerBackgroundColor
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.data.screensaver.SleepScreenGrid
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
@@ -84,6 +86,7 @@ import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,6 +97,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
@@ -128,6 +132,7 @@ import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.bokuhon.BokuhonPadding
@@ -169,6 +174,10 @@ class MainActivity : BaseActivity() {
 
     @Inject private lateinit var extensionManager: ExtensionManager
 
+    @Inject private lateinit var coverCache: CoverCache
+
+    @Inject private lateinit var getLibraryManga: GetLibraryManga
+
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
 
@@ -178,6 +187,17 @@ class MainActivity : BaseActivity() {
 
     init {
         registerSecureActivity(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Back in the library (or opening the app): the sleep screen shows what to read next.
+        lifecycleScope.launch {
+            databaseRepository.awaitOpen()
+            withContext(Dispatchers.IO) {
+                SleepScreenGrid.update(this@MainActivity, getLibraryManga, coverCache)
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
