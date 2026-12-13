@@ -136,6 +136,9 @@ android {
 
     packaging {
         jniLibs {
+            // Compressed in the APK and unpacked at install: the readers download these over slow
+            // links, and stored libraries alone are 20 MB of the 34 MB package.
+            useLegacyPackaging = true
             keepDebugSymbols += listOf(
                 "libandroidx.graphics.path",
                 "libarchive-jni",
