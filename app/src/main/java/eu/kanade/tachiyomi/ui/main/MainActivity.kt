@@ -225,6 +225,10 @@ class MainActivity : BaseActivity() {
                 return@setComposeContent
             }
 
+            // Without this the splash only ever cleared through the migrating branch, so a normal
+            // launch held it for the whole five-second ceiling.
+            LaunchedEffect(Unit) { ready = true }
+
             val context = LocalContext.current
 
             var incognito by remember { mutableStateOf(false) }
@@ -692,7 +696,9 @@ class MainActivity : BaseActivity() {
 }
 
 // Splash screen
-private const val SPLASH_MIN_DURATION = 500 // ms
+// Upstream holds this screen for half a second to hide its exit animation; here the splash is
+// dropped outright and an e-ink panel repaints whole frames either way, so the wait is only a delay.
+private const val SPLASH_MIN_DURATION = 0 // ms
 private const val SPLASH_MAX_DURATION = 5000 // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
