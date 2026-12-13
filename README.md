@@ -60,8 +60,8 @@ behaves exactly as it does without them.
 ./gradlew :app:assembleRelease
 ```
 
-The APK lands in `app/build/outputs/apk/release/`. A `JAVA_HOME` with JDK 21 and an
-`ANDROID_HOME` with the Android SDK are all that is needed.
+The APK lands in `app/build/outputs/apk/release/`. Gradle needs a JDK 17 or newer — the build is
+verified on 25 and 27 — and an `ANDROID_HOME` pointing at the Android SDK.
 
 ## Who works on it
 
