@@ -128,9 +128,10 @@ android {
     splits {
         abi {
             isEnable = true
-            isUniversalApk = true
+            isUniversalApk = false
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            // The readers are arm64, and so is the emulator this is tested on, so nothing else is built.
+            include("arm64-v8a")
         }
     }
 
