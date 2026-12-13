@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.presentation.browse.ExtensionScreen
 import eu.kanade.presentation.browse.PrivateExtensionUninstallDialog
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.SquareAction
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
@@ -19,6 +20,8 @@ import mihon.core.navigation.ExtensionFilterRoute
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.WebViewRoute
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -30,6 +33,7 @@ fun extensionsTab(
     val context = LocalContext.current
 
     val updatesCount by extensionsViewModel.updatesCount.collectAsStateWithLifecycle()
+    val state by extensionsViewModel.state.collectAsStateWithLifecycle()
     var privateExtensionToUninstall by remember { mutableStateOf<Extension.Installed?>(null) }
 
     return TabContent(
@@ -37,6 +41,15 @@ fun extensionsTab(
         badgeNumber = updatesCount.takeIf { it > 0 },
         searchEnabled = true,
         actions = listOf(
+            AppBar.CustomAction {
+                SquareAction(
+                    icon = MaterialSymbols.Rounded.Refresh,
+                    contentDescription = stringResource(MR.strings.action_refresh),
+                    filled = state.isRefreshing,
+                    enabled = !state.isRefreshing && !state.isLoading,
+                    onClick = { extensionsViewModel.findAvailableExtensions() },
+                )
+            },
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_filter),
                 onClick = { navigator.push(ExtensionFilterRoute) },
@@ -47,8 +60,6 @@ fun extensionsTab(
             ),
         ),
         content = { contentPadding, _ ->
-            val state by extensionsViewModel.state.collectAsStateWithLifecycle()
-
             BackHandler(enabled = state.searchQuery != null) {
                 extensionsViewModel.search(null)
             }
@@ -87,7 +98,6 @@ fun extensionsTab(
                 onTrustExtension = { extensionsViewModel.trustExtension(it) },
                 onUninstallExtension = { extensionsViewModel.uninstallExtension(it) },
                 onUpdateExtension = extensionsViewModel::updateExtension,
-                onRefresh = extensionsViewModel::findAvailableExtensions,
             )
 
             privateExtensionToUninstall?.let { extension ->

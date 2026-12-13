@@ -68,7 +68,6 @@ import tachiyomi.presentation.core.bokuhon.OutlinedButton
 import tachiyomi.presentation.core.bokuhon.Text
 import tachiyomi.presentation.core.bokuhon.TextButton
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
-import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.components.motion.animateDpAsState
 import tachiyomi.presentation.core.i18n.stringResource
@@ -92,50 +91,43 @@ fun ExtensionScreen(
     onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Loaded) -> Unit,
     onClickUpdateAll: () -> Unit,
-    onRefresh: () -> Unit,
 ) {
     val navigator = LocalNavigator.current
 
-    PullRefresh(
-        refreshing = state.isRefreshing,
-        onRefresh = onRefresh,
-        enabled = !state.isLoading,
-    ) {
-        when {
-            state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-            state.isEmpty -> {
-                val msg = if (!searchQuery.isNullOrEmpty()) {
-                    MR.strings.no_results_found
-                } else {
-                    MR.strings.empty_screen
-                }
-                EmptyScreen(
-                    stringRes = msg,
-                    modifier = Modifier.padding(contentPadding),
-                    actions = listOf(
-                        EmptyScreenAction(
-                            stringRes = MR.strings.extensionStores,
-                            icon = MaterialSymbols.Rounded.Settings,
-                            onClick = { navigator.push(ExtensionStoresRoute) },
-                        ),
+    when {
+        state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
+        state.isEmpty -> {
+            val msg = if (!searchQuery.isNullOrEmpty()) {
+                MR.strings.no_results_found
+            } else {
+                MR.strings.empty_screen
+            }
+            EmptyScreen(
+                stringRes = msg,
+                modifier = Modifier.padding(contentPadding),
+                actions = listOf(
+                    EmptyScreenAction(
+                        stringRes = MR.strings.extensionStores,
+                        icon = MaterialSymbols.Rounded.Settings,
+                        onClick = { navigator.push(ExtensionStoresRoute) },
                     ),
-                )
-            }
-            else -> {
-                ExtensionContent(
-                    state = state,
-                    contentPadding = contentPadding,
-                    onLongClickItem = onLongClickItem,
-                    onClickItemCancel = onClickItemCancel,
-                    onOpenWebView = onOpenWebView,
-                    onInstallExtension = onInstallExtension,
-                    onUninstallExtension = onUninstallExtension,
-                    onUpdateExtension = onUpdateExtension,
-                    onTrustExtension = onTrustExtension,
-                    onOpenExtension = onOpenExtension,
-                    onClickUpdateAll = onClickUpdateAll,
-                )
-            }
+                ),
+            )
+        }
+        else -> {
+            ExtensionContent(
+                state = state,
+                contentPadding = contentPadding,
+                onLongClickItem = onLongClickItem,
+                onClickItemCancel = onClickItemCancel,
+                onOpenWebView = onOpenWebView,
+                onInstallExtension = onInstallExtension,
+                onUninstallExtension = onUninstallExtension,
+                onUpdateExtension = onUpdateExtension,
+                onTrustExtension = onTrustExtension,
+                onOpenExtension = onOpenExtension,
+                onClickUpdateAll = onClickUpdateAll,
+            )
         }
     }
 }
